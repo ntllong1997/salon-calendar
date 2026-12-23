@@ -1,25 +1,22 @@
 import { useBookingForm } from '@/hooks/useBookingForm';
-import { activeServices, techsOn } from '@/lib/schedule';
-import { clockText, fromInputTime, toInputTime } from '@/lib/time';
+import { clockText, dayLabel, fromInputTime, toInputTime } from '@/lib/time';
 import { useSalonContext } from '../SalonContext';
 import Button from '../ui/Button';
 import Sheet from '../ui/Sheet';
-import { Field, Group, Input, Select, Tick } from '../ui/fields';
+import { Field, Input, Select } from '../ui/fields';
+import ServicePicker from './ServicePicker';
 
 const BookingSheet = ({ id, preset }) => {
     const context = useSalonContext();
-    const { data, clock, close, goTo } = context;
-    const { form, update, toggleService, save, problem, check, isNew } = useBookingForm(context, id, preset);
-    const techs = techsOn(data, form.day || clock.day);
-    const set = (key) => (event) => update({ [key]: event.target.value });
+    const { plan, close, goTo } = context;
+    const { form, update, pickServices, pickTech, save, startNext, note, check, isNew } = useBookingForm(context, id, preset);
 
     const handleSubmit = () => {
-        const day = save();
-        if (!day) return;
+        if (!save()) return;
         close();
-        goTo(day);
+        goTo(form.day);
     };
-    const message = problem || (
+    const message = note || (
         <>
             {check.text}{' '}
             {check.suggestion != null && <Button onClick={() => update({ startMin: check.suggestion })}>Use {clockText(check.suggestion)}</Button>}
@@ -27,46 +24,36 @@ const BookingSheet = ({ id, preset }) => {
     );
 
     return (
-        <Sheet title={isNew ? 'Add booking' : 'Change booking'} onClose={close} onSubmit={handleSubmit} submitLabel={isNew ? 'Save booking' : 'Save changes'} message={message}>
-            <Tick label='Block off time instead, like lunch' checked={form.isBlock} onChange={(e) => update({ isBlock: e.target.checked })} />
-            <Field label={form.isBlock ? 'Reason' : 'Client name'}>
-                <Input value={form.name} maxLength={60} onChange={set('name')} />
+        <Sheet title={isNew ? `New booking, ${dayLabel(form.day)}` : 'Change booking'} onClose={close} onSubmit={handleSubmit} submitLabel='Save' message={message}>
+            <Field label='Client name'>
+                <Input value={form.name} maxLength={60} onChange={(e) => update({ name: e.target.value })} />
             </Field>
-            {!form.isBlock && (
-                <>
-                    <Field label='Phone (optional)'>
-                        <Input type='tel' value={form.phone} maxLength={24} onChange={set('phone')} />
-                    </Field>
-                    <Group label='Services'>
-                        <div className='grid gap-x-4 sm:grid-cols-2'>
-                            {activeServices(data).map((s) => (
-                                <Tick key={s.id} label={`${s.name}, ${s.mins} min`} checked={form.serviceIds.includes(s.id)} onChange={() => toggleService(s.id)} />
-                            ))}
-                        </div>
-                    </Group>
-                </>
-            )}
-            <Field label={form.isBlock ? 'Tech' : 'Tech the client asked for'}>
-                <Select
-                    value={form.personId ?? ''}
-                    onChange={(e) => update({ personId: e.target.value || null })}
-                    options={[['', form.isBlock ? 'Pick a tech' : 'Any tech'], ...techs.map((t) => [t.id, t.name])]}
-                />
+            <ServicePicker picked={form.serviceIds} onChange={pickServices} />
+            <Field label='Tech'>
+                <Select value={form.personId ?? ''} onChange={(e) => pickTech(e.target.value)} options={plan.techs.map((t) => [t.id, t.name])} />
             </Field>
-            <div className='grid gap-4 sm:grid-cols-3'>
-                <Field label='Date'>
-                    <Input type='date' value={form.day} onChange={set('day')} />
-                </Field>
-                <Field label='Start'>
+            <div className='grid grid-cols-2 gap-4'>
+                <Field label='Starts'>
                     <Input type='time' step={300} value={toInputTime(form.startMin)} onChange={(e) => update({ startMin: fromInputTime(e.target.value) })} />
                 </Field>
                 <Field label='Minutes'>
-                    <Input type='number' inputMode='numeric' min={5} max={480} step={5} value={form.mins || ''} onChange={(e) => update({ mins: Math.min(480, Math.round(Number(e.target.value))) })} />
+                    <Input
+                        type='number'
+                        inputMode='numeric'
+                        min={5}
+                        max={480}
+                        step={5}
+                        value={form.mins || ''}
+                        onChange={(e) => update({ mins: Math.min(480, Math.round(Number(e.target.value))) })}
+                    />
                 </Field>
             </div>
-            <Field label='Note (optional)'>
-                <Input value={form.note} maxLength={200} onChange={set('note')} />
-            </Field>
+            {!isNew && (
+                <Field label='Day'>
+                    <Input type='date' value={form.day} onChange={(e) => update({ day: e.target.value })} />
+                </Field>
+            )}
+            {isNew && <Button onClick={() => save() && startNext()}>Save and add the next one</Button>}
         </Sheet>
     );
 };

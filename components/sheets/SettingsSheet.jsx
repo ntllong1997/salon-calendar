@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { useState } from 'react';
 import { activeServices } from '@/lib/schedule';
 import { fromInputTime, toInputTime } from '@/lib/time';
+import { newId } from '@/lib/newId';
 import { useSalonContext } from '../SalonContext';
 import Button from '../ui/Button';
 import Sheet from '../ui/Sheet';
@@ -12,11 +13,6 @@ const TURNS = [
     ['0.5', 'Half'],
     ['0', 'None'],
 ];
-const REQUESTS = [
-    ['1', 'Counts like any other client'],
-    ['0.5', 'Counts as half a turn'],
-    ['0', "Doesn't use a turn"],
-];
 
 const SettingsSheet = () => {
     const { data, act, close } = useSalonContext();
@@ -26,14 +22,14 @@ const SettingsSheet = () => {
     const setRow = (id, values) => setRows(rows.map((r) => (r.id === id ? { ...r, ...values } : r)));
 
     const handleSubmit = () => {
-        const { name, openMin, closeMin, requestTurn } = salon;
+        const { name, openMin, closeMin } = salon;
         if (!name.trim()) return setMessage('Type the salon name.');
         if (closeMin <= openMin) return setMessage('Closing time must be after opening time.');
         const kept = rows.filter((r) => r.name.trim());
         if (kept.some((r) => !(r.mins >= 5 && r.mins <= 480))) return setMessage('Each service needs 5 to 480 minutes.');
         const removed = activeServices(data).filter((s) => !kept.some((r) => r.id === s.id));
         act('Settings saved', [
-            { table: 'salon', id: salon.id, patch: { name: name.trim(), openMin, closeMin, requestTurn } },
+            { table: 'salon', id: salon.id, patch: { name: name.trim(), openMin, closeMin } },
             ...kept.map((r, sort) => ({ table: 'services', id: r.id, patch: { name: r.name.trim(), mins: r.mins, turn: r.turn, sort, active: true } })),
             ...removed.map((s) => ({ table: 'services', id: s.id, patch: { active: false } })),
         ]);
@@ -41,7 +37,7 @@ const SettingsSheet = () => {
     };
 
     return (
-        <Sheet title='Hours, services and turns' onClose={close} onSubmit={handleSubmit} submitLabel='Save settings' message={message}>
+        <Sheet title='Hours and services' onClose={close} onSubmit={handleSubmit} submitLabel='Save settings' message={message}>
             <Field label='Salon name'>
                 <Input value={salon.name} maxLength={60} onChange={(e) => setSalon({ ...salon, name: e.target.value })} />
             </Field>
@@ -53,9 +49,6 @@ const SettingsSheet = () => {
                     <Input type='time' value={toInputTime(salon.closeMin)} onChange={(e) => setSalon({ ...salon, closeMin: fromInputTime(e.target.value) })} />
                 </Field>
             </div>
-            <Field label='When a client asks for a tech'>
-                <Select value={String(salon.requestTurn)} onChange={(e) => setSalon({ ...salon, requestTurn: Number(e.target.value) })} options={REQUESTS} />
-            </Field>
             <Group label='Services: name, minutes, turn'>
                 <div className='grid gap-2'>
                     {rows.map((row) => (
@@ -69,7 +62,7 @@ const SettingsSheet = () => {
                         </div>
                     ))}
                 </div>
-                <Button className='mt-2 w-full' onClick={() => setRows([...rows, { id: crypto.randomUUID(), name: '', mins: 30, turn: 1 }])}>
+                <Button className='mt-2 w-full' onClick={() => setRows([...rows, { id: newId(), name: '', mins: 30, turn: 1 }])}>
                     Add a service
                 </Button>
             </Group>

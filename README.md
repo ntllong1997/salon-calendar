@@ -15,17 +15,26 @@ iPhone calendar sync. Next.js on Vercel, data in Supabase.
 
 If Vercel's Deployment Protection is on for production, turn it off, or iPhones can't read the feeds.
 
+## How the salon uses it
+
+- **Morning:** the owner taps an open time (or a tech's name) and types the bookings. "Save and add the
+  next one" keeps the same tech and starts where the last booking ended.
+- **Walk-in:** Add walk-in, pick the service, tell the client the wait. If someone is free, give them
+  the client right away. If not, they go in Waiting. Tap their card, then tap the tech who takes them.
+- **Running long:** tap the client and add 10 minutes. The next bookings move back.
+- **Day off:** tap a tech's name, then Off today.
+
+Nobody clocks in, and nobody taps Start or Finish. Bookings follow the clock.
+
 ## Who can do what
 
-| Role | Can |
+| Person | Can |
 |---|---|
-| Owner | Everything, plus people, links, hours, services and turn rules |
-| Can edit | Bookings, clock-in, breaks, turn adjustments |
-| View only | See the calendar and turns. Client phone numbers and notes are never sent to them |
+| Owner | Everything, plus people, links, hours and services |
+| Can add and change bookings | Bookings, walk-ins, marking techs off |
+| Everyone else | Look at the board |
 
-"Does nails" gives someone a column. It's separate from the role, so a tech can also edit and a
-front desk person can have no column. Every save is checked on the server
-(`lib/server/changes.js`), not just hidden on the page.
+Every save is checked on the server (`lib/server/changes.js`), not just hidden on the page.
 
 **Links:** `/#k=<token>`. The page trades the token for an httpOnly cookie and removes it from the
 address bar. The database keeps only its SHA-256 hash, so a lost link can't be looked up, only replaced.
@@ -44,14 +53,15 @@ address bar. The database keeps only its SHA-256 hash, so a lost link can't be l
 
 `lib/schedule.js`, with tests in `lib/schedule.test.js`:
 
-- The earliest opening wins. If several techs can start then, the fewest turns wins, then who clocked in first.
-- A tech is skipped if they're busy, on break, don't do the service, or have a booking too soon.
-- Late work pushes that tech's later bookings, and the wait updates.
-- "Any tech" bookings hold a spot without using a turn yet.
+- The earliest opening wins. If several techs can start then, the fewest turns wins.
+- A walk-in uses a turn when it's given to a tech. A booking uses one when its time comes.
+- A tech is skipped if they're off, busy, or have a booking too soon.
+- The wait counts everyone already in Waiting, in the order they came.
 
 ## Database
 
 `supabase/migrations/20261223060000_salon_calendar.sql` is already applied to the Moon Tea project.
+It also has columns and a table (`salon_turn_adjustments`) from the first version that the simpler board doesn't use.
 All tables start with `salon_`, reference no Moon Tea table, and have RLS on with no policies, so
 only this site's server can read them. To move to its own project later: run the migration there,
 copy the seven tables, and change the two Supabase variables.

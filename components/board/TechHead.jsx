@@ -1,4 +1,4 @@
-import { isIn, nextUp, techStatus, turnsOf, turnsText } from '@/lib/schedule';
+import { isOff, techStatus, turnsOf, turnsText } from '@/lib/schedule';
 import { shadeOf } from '@/lib/shades';
 import { useSalonContext } from '../SalonContext';
 
@@ -10,16 +10,15 @@ const PolishBottle = ({ className }) => (
     </svg>
 );
 
-/** The top of a tech's column: name, turns, and when they're free. */
+/** The top of a tech's column: name, when they're free, and turns today. */
 const TechHead = ({ tech }) => {
-    const { data, plan, open } = useSalonContext();
-    const isAway = plan.isToday && !isIn(data, tech.id, plan.day);
-    const isNext = nextUp(data, plan)?.id === tech.id;
+    const { data, clock, plan, open, canEdit } = useSalonContext();
+    const isNext = plan.next?.tech.id === tech.id;
+    const Head = canEdit ? 'button' : 'div';
     return (
-        <button
-            type='button'
-            onClick={() => open('tech', tech.id)}
-            className={`flex w-[136px] flex-1 items-center gap-2 border-l border-line p-2 text-left ${isAway ? 'opacity-60' : ''}`}
+        <Head
+            className={`flex w-36 flex-1 items-center gap-2 border-l border-line p-2 text-left ${isOff(data, tech.id, plan.day) ? 'opacity-60' : ''}`}
+            {...(canEdit ? { type: 'button', onClick: () => open('tech', tech.id) } : {})}
         >
             <PolishBottle className={shadeOf(tech).bottle} />
             <span className='min-w-0 flex-1 text-small text-soft'>
@@ -27,10 +26,10 @@ const TechHead = ({ tech }) => {
                     <strong className='truncate text-body font-semibold text-ink'>{tech.name}</strong>
                     {isNext && <strong className='flex-none rounded bg-rose px-1 font-semibold text-white'>Next</strong>}
                 </span>
-                {plan.isToday && <span className='block truncate'>{turnsText(turnsOf(data, tech.id, plan.day))}</span>}
                 <span className='block truncate'>{techStatus(data, plan, tech)}</span>
+                {plan.isToday && <span className='block truncate'>{turnsText(turnsOf(data, tech.id, clock))}</span>}
             </span>
-        </button>
+        </Head>
     );
 };
 

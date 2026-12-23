@@ -21,8 +21,8 @@ const MenuSheet = () => {
             <p>{ROLE_TEXT[me.role]}</p>
             <div className='grid gap-2'>
                 {me.isTech && <Button onClick={() => open('phone')}>My iPhone calendar</Button>}
-                {isOwner && <Button onClick={() => open('people')}>People and links</Button>}
-                {isOwner && <Button onClick={() => open('settings')}>Hours, services and turns</Button>}
+                {isOwner && <Button onClick={() => open('people')}>People</Button>}
+                {isOwner && <Button onClick={() => open('settings')}>Hours and services</Button>}
                 <Button onClick={handleSignOut}>Sign out on this device</Button>
             </div>
         </Sheet>
