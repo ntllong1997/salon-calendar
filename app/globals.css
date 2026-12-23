@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    color-scheme: light dark;
+    --paper: #ffffff;
+    --ink: #1d0a12;
+    --soft: #6b515c;
+    --line: #e7dade;
+    --shade: #e4dfe1;
+    --berry: #5b0f2e;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #190c12;
+        --ink: #f8ebf0;
+        --soft: #bda6af;
+        --line: #3d2731;
+        --shade: #35262d;
+        --berry: #470b23;
+    }
+}
+@layer base {
+    html,
+    body {
+        height: 100%;
+    }
+    body {
+        @apply bg-paper font-sans text-body text-ink antialiased;
+    }
+    :focus-visible {
+        outline: 3px solid #ff5c86;
+        outline-offset: 2px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
