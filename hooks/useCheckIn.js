@@ -1,7 +1,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { callApi } from '@/lib/api';
-import { newId } from '@/lib/ids';
+import { newId } from '@/lib/newId';
 
 const THANKS_MS = 12000; // then the screen is ready for the next customer
 const IDLE_MS = 90000; // someone walked away halfway: clear what they typed

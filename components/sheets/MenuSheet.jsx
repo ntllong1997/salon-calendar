@@ -22,7 +22,7 @@ const MenuSheet = () => {
             <div className='grid gap-2'>
                 {canEdit && <Button onClick={() => open('checkin')}>Check-in tablet</Button>}
                 {me.isTech && <Button onClick={() => open('phone')}>My iPhone calendar</Button>}
-                {isOwner && <Button onClick={() => open('people')}>People and links</Button>}
+                {isOwner && <Button onClick={() => open('people')}>People</Button>}
                 {isOwner && <Button onClick={() => open('settings')}>Hours and services</Button>}
                 <Button onClick={handleSignOut}>Sign out on this device</Button>
             </div>

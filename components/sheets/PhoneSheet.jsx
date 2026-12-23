@@ -32,7 +32,7 @@ const PhoneSheet = () => {
 
     return (
         <Sheet title='My iPhone calendar' onClose={close} message={message}>
-            <Group label='1. See my bookings on my iPhone'>
+            <Group label='See my bookings on my iPhone'>
                 <p>Tap the button, then tap Subscribe. New, moved and cancelled bookings update by themselves.</p>
                 <a href={`webcal://${feed}`} className='mt-2 flex min-h-11 items-center justify-center gold rounded-lg px-4 font-semibold text-black'>
                     Add to iPhone calendar
@@ -42,7 +42,9 @@ const PhoneSheet = () => {
                     yourself.
                 </p>
             </Group>
-            <Group label='2. Block time here from my iPhone'>
+            {/* Optional, so it stays folded away until someone wants it. */}
+            <details open={Boolean(me.phoneCalendarUrl)}>
+                <summary className='min-h-11 cursor-pointer font-semibold leading-[44px]'>Also block my time off here (optional)</summary>
                 {me.phoneCalendarUrl ? (
                     <>
                         <p>{me.phoneCalendarError ?? 'Connected. Anything you add to that calendar blocks your time here, within about 10 minutes of your iPhone sharing it.'}</p>
@@ -68,7 +70,7 @@ const PhoneSheet = () => {
                         </Button>
                     </>
                 )}
-            </Group>
+            </details>
         </Sheet>
     );
 };

@@ -1,3 +1,4 @@
+import { dayBoard, extendVisit } from '@/lib/board';
 import { useSalonContext } from '../SalonContext';
 import Button from '../ui/Button';
 
@@ -8,7 +9,7 @@ const removeLabel = (job) => {
 
 /** The quick changes: each one saves right away and can be undone. */
 const CustomerActions = ({ job }) => {
-    const { clock, act, close, startPlacing } = useSalonContext();
+    const { data, clock, act, close, startPlacing } = useSalonContext();
     const name = job.name || 'Guest';
     const isOnBoard = job.status === 'booked';
     const hasStarted = isOnBoard && job.kind !== 'block' && job.day === clock.day && job.startMin <= clock.min;
@@ -19,6 +20,13 @@ const CustomerActions = ({ job }) => {
         act(text, [{ table: 'jobs', id: job.id, patch }]);
         close();
     };
+    const handleLonger = () => {
+        const blocks = dayBoard(data, job.day, clock).blocks[job.personId] ?? [];
+        const { edits, moved } = extendVisit(blocks, job, Math.min(Math.max(job.mins, soFar) + 15, 720));
+        const names = moved.map((j) => j.name).join(', ');
+        act(`15 more minutes for ${name}${names ? `. Moved back: ${names}` : ''}`, edits);
+        close();
+    };
     const handleMove = () => {
         close();
         startPlacing(job.id);
@@ -26,7 +34,7 @@ const CustomerActions = ({ job }) => {
     return (
         <div className='flex flex-wrap gap-2 [&>*]:flex-1 [&>*]:basis-32'>
             {isRunning && <Button onClick={() => change(`${name} finished`, { mins: Math.max(soFar, 1) })}>Finished now</Button>}
-            {hasStarted && <Button onClick={() => change(`15 more minutes for ${name}`, { mins: Math.min(Math.max(job.mins, soFar) + 15, 720) })}>Add 15 min</Button>}
+            {hasStarted && <Button onClick={handleLonger}>Add 15 min</Button>}
             {job.day >= clock.day && <Button onClick={handleMove}>{isOnBoard ? 'Move on the board' : 'Pick a time'}</Button>}
             <Button onClick={() => change(`${name} removed`, { status: 'gone' })}>{removeLabel(job)}</Button>
         </div>

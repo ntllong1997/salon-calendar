@@ -51,7 +51,7 @@ const Board = () => {
         return (
             <div className='max-w-lg p-8'>
                 <p className='text-title font-semibold'>No techs yet</p>
-                <p className='mt-2'>The owner adds them in Menu, under People and links. Each tech gets a column here.</p>
+                <p className='mt-2'>The owner adds them in Menu, under People. Each tech gets a column here.</p>
             </div>
         );
     }

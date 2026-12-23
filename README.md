@@ -6,7 +6,9 @@ Check-in and a day board for a nail salon. Next.js on Vercel, data in Supabase.
 2. They show up on the board's waiting list within about 10 seconds.
 3. The owner taps them, then taps a time in a tech's column (or drags them there). Every visit is
    planned as 1 hour.
-4. Tap anyone on the board to edit, move, finish or remove them. Every change has an Undo.
+4. For bookings, tap an open time and type them in. "Save and add the next one" keeps the same tech and
+   starts where the last one ended.
+5. Tap anyone on the board to edit, move, finish or remove them. Every change has an Undo.
 
 ## Put it online
 
@@ -16,7 +18,7 @@ Check-in and a day board for a nail salon. Next.js on Vercel, data in Supabase.
      (its Vercel project has them as `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`).
    - `SETUP_CODE`: 12 or more characters you make up.
 3. Deploy, open `https://<your-site>/setup`, and create the salon. Save the private link it shows.
-4. On the board, go to **Menu > People and links**. Add each tech. Send a link to anyone who needs to see the board.
+4. On the board, go to **Menu > People**. Add each tech. Send a link to anyone who needs to see the board.
 5. Go to **Menu > Check-in tablet** and open that link on the tablet customers use.
 
 If Vercel's Deployment Protection is on for production, turn it off, or iPhones can't read the feeds.
@@ -26,8 +28,8 @@ If Vercel's Deployment Protection is on for production, turn it off, or iPhones 
 | Role | Can |
 |---|---|
 | Owner | Everything, plus people, links, hours and services |
-| Can edit | Everything on the board, and set up the check-in tablet |
-| View only | See the board. Client phone numbers and notes are never sent to them |
+| Can add and change bookings | Everything on the board, and set up the check-in tablet |
+| Everyone else | See the board |
 | Check-in tablet | Add someone to today's waiting list. Nothing else |
 
 "Does nails" gives someone a column. It's separate from the role, so a tech can also edit and a
@@ -58,6 +60,7 @@ private link of whoever shared it, so replacing that person's link, or removing 
 - Picking a customer shows each tech's first opening. "Now" starts on the 5 minutes just gone.
 - A tap lands on the quarter hour, and never on top of someone. In a gap shorter than an hour, the visit is
   shortened to fit.
+- "Add 15 min" moves that tech's next customers back, only as far as needed.
 - Double bookings are allowed from the edit form, with a warning, and show side by side.
 - Techs work every day unless marked off: tap their name.
 - The wait shown is for a new walk-in, after everyone already waiting has had the first opening.
@@ -70,7 +73,7 @@ only this site's server can read them. To move to its own project later: run the
 copy the seven tables, and change the two Supabase variables.
 
 Some columns are left from the first version and not used: the turn columns, `salon_turn_adjustments`,
-service minutes, tech colors, and the `working` and `done` statuses.
+service minutes, tech colors, client phone and note, and the `working` and `done` statuses.
 
 ## Develop
 

@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useCustomerForm } from '@/hooks/useCustomerForm';
 import { activeServices, waitingOn } from '@/lib/board';
 import { clockText } from '@/lib/time';
@@ -12,12 +13,13 @@ import SlotFields from './SlotFields';
 const CustomerSheet = ({ id, preset }) => {
     const context = useSalonContext();
     const { data, clock, board, close, goTo, placeJob } = context;
-    const { job, form, update, toggleService, save, problem, check } = useCustomerForm(context, id, preset);
+    const nameRef = useRef(null);
+    const { job, form, update, toggleService, save, startNext, note, check } = useCustomerForm(context, id, preset);
     if (id && (!job || job.status === 'gone')) return <Sheet title='This customer was removed' onClose={close} />;
 
-    const set = (key) => (event) => update({ [key]: event.target.value });
     const { isBlock } = form;
-    const tappedTech = !id && !isBlock && preset.startMin != null ? board.techs.find((t) => t.id === preset.personId) : null;
+    const isTappedSlot = !id && !isBlock && preset.startMin != null && form.startMin === preset.startMin && form.personId === preset.personId;
+    const tappedTech = isTappedSlot ? board.techs.find((t) => t.id === preset.personId) : null;
     const waiting = tappedTech ? waitingOn(data, clock.day) : [];
 
     const handleSubmit = () => {
@@ -30,6 +32,13 @@ const CustomerSheet = ({ id, preset }) => {
         placeJob(customer, tappedTech, { start: preset.startMin, mins: preset.mins });
         close();
     };
+    // For typing in a whole day of bookings, one after another.
+    const canAddNext = !job && !isBlock && Boolean(form.personId);
+    const handleNext = () => {
+        if (!save()) return;
+        startNext();
+        nameRef.current.focus();
+    };
     const newTitle = isBlock ? 'Block off time' : 'Add customer';
     const checkLine = check.text && (
         <span className='flex items-center justify-between gap-4'>
@@ -39,7 +48,7 @@ const CustomerSheet = ({ id, preset }) => {
     );
 
     return (
-        <Sheet title={job ? job.name || 'Guest' : newTitle} onClose={close} onSubmit={handleSubmit} submitLabel={job ? 'Save changes' : 'Save'} message={problem || checkLine}>
+        <Sheet title={job ? job.name || 'Guest' : newTitle} onClose={close} onSubmit={handleSubmit} submitLabel={job ? 'Save changes' : 'Save'} message={note || checkLine}>
             {job && <CustomerActions job={job} />}
             {waiting.length > 0 && (
                 <Group label={`Give ${tappedTech.name} at ${clockText(preset.startMin)} to`}>
@@ -52,7 +61,7 @@ const CustomerSheet = ({ id, preset }) => {
                 </Group>
             )}
             <Field label={isBlock ? 'Reason, like lunch' : 'Name'}>
-                <Input value={form.name} maxLength={60} autoCapitalize='words' onChange={set('name')} />
+                <Input ref={nameRef} value={form.name} maxLength={60} autoCapitalize='words' onChange={(e) => update({ name: e.target.value })} />
             </Field>
             {!isBlock && (
                 <Group label='Services'>
@@ -64,19 +73,7 @@ const CustomerSheet = ({ id, preset }) => {
                 </Group>
             )}
             <SlotFields form={form} update={update} />
-            {!isBlock && (
-                <details open={Boolean(form.phone || form.note)}>
-                    <summary className='flex min-h-11 cursor-pointer items-center underline'>Phone and note</summary>
-                    <div className='mt-2 grid gap-4'>
-                        <Field label='Phone'>
-                            <Input type='tel' value={form.phone} maxLength={24} onChange={set('phone')} />
-                        </Field>
-                        <Field label='Note'>
-                            <Input value={form.note} maxLength={200} onChange={set('note')} />
-                        </Field>
-                    </div>
-                </details>
-            )}
+            {canAddNext && <Button onClick={handleNext}>Save and add the next one</Button>}
         </Sheet>
     );
 };
