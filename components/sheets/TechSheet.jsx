@@ -1,90 +1,49 @@
+import { shiftKey } from '@/lib/board';
+import { clockText, dayLabel } from '@/lib/time';
 import { useState } from 'react';
-import { shiftKey, shiftOf, turnLog, turnsOf, turnsText } from '@/lib/schedule';
-import { clockText } from '@/lib/time';
 import { useSalonContext } from '../SalonContext';
 import Button from '../ui/Button';
+import { Group } from '../ui/fields';
 import Sheet from '../ui/Sheet';
-import { Group, Input, Select } from '../ui/fields';
 
-const AMOUNTS = [
-    ['1', 'Add 1'],
-    ['0.5', 'Add half'],
-    ['-0.5', 'Take off half'],
-    ['-1', 'Take off 1'],
-];
-
-/** Clock in, breaks, and the turn log everyone can check. */
+/** One tech's day: who they have, and marking them off. */
 const TechSheet = ({ id }) => {
-    const { data, clock, act, close, open, canEdit, isOwner } = useSalonContext();
-    const [amount, setAmount] = useState('1');
-    const [reason, setReason] = useState('');
+    const { board, act, close, open, canEdit, isOwner } = useSalonContext();
     const [message, setMessage] = useState('');
-    const tech = data.people[id];
-    const shift = shiftOf(data, id, clock.day);
-    const log = turnLog(data, id, clock.day);
+    const tech = board.techs.find((t) => t.id === id);
+    if (!tech) return <Sheet title='This tech was removed' onClose={close} />;
 
-    const setShift = (text, patch) => {
-        const base = shift ? {} : { day: clock.day, personId: id, inMin: clock.min, outMin: null, onBreak: false };
-        act(text, [{ table: 'shifts', id: shiftKey(clock.day, id), patch: { ...base, ...patch } }]);
-        close();
-    };
-    const handleAdjust = () => {
-        if (!reason.trim()) return setMessage('Type a reason so everyone can see why.');
-        const patch = { day: clock.day, personId: id, amount: Number(amount), reason: reason.trim(), atMin: clock.min };
-        act('Turns adjusted', [{ table: 'adjustments', id: crypto.randomUUID(), patch }]);
-        setReason('');
-        return setMessage('');
-    };
+    const when = board.isToday ? 'today' : dayLabel(board.day);
+    const customers = board.blocks[id].filter((b) => ['now', 'next', 'done'].includes(b.kind));
 
+    const handleOff = () => {
+        if (!tech.isOff && customers.some((b) => b.kind !== 'done')) return setMessage('Move their customers to another tech first.');
+        const patch = tech.isOff ? null : { day: board.day, personId: id, inMin: 0, outMin: 0 };
+        act(tech.isOff ? `${tech.name} is working ${when}` : `${tech.name} is off ${when}`, [{ table: 'shifts', id: shiftKey(board.day, id), patch }]);
+        return close();
+    };
     return (
         <Sheet title={tech.name} onClose={close} message={message}>
-            {canEdit && (
-                <div className='flex flex-wrap gap-2 [&>*]:flex-1'>
-                    {!shift && (
-                        <Button tone='go' onClick={() => setShift(`${tech.name} is in`, {})}>
-                            Clock in now
-                        </Button>
-                    )}
-                    {shift?.outMin != null && (
-                        <Button tone='go' onClick={() => setShift(`${tech.name} is back in`, { outMin: null, onBreak: false })}>
-                            Clock back in
-                        </Button>
-                    )}
-                    {shift && shift.outMin == null && (
-                        <>
-                            <Button onClick={() => setShift(shift.onBreak ? `${tech.name} is back` : `${tech.name} is on break`, { onBreak: !shift.onBreak })}>
-                                {shift.onBreak ? 'Back from break' : 'Start break'}
-                            </Button>
-                            <Button onClick={() => setShift(`${tech.name} is done for today`, { outMin: clock.min, onBreak: false })}>Done for today</Button>
-                        </>
-                    )}
-                </div>
-            )}
-            <Group label={`Today: ${turnsText(turnsOf(data, id, clock.day))}`}>
-                {!log.length && <p>No turns yet</p>}
+            <Group label={board.isToday ? 'Today' : when}>
+                {!customers.length && <p>{tech.isOff ? 'Off' : 'No customers yet'}</p>}
                 <ul>
-                    {log.map((entry) => (
-                        <li key={entry.id} className='flex justify-between gap-4 border-t border-line py-2'>
-                            <span>
-                                {clockText(entry.at)} {entry.text}
+                    {customers.map(({ job, start }) => (
+                        <li key={job.id} className='flex gap-4 border-t border-line py-2'>
+                            <span className='w-20 flex-none text-soft'>{clockText(start)}</span>
+                            <span className='min-w-0'>
+                                <strong className='font-semibold'>{job.name}</strong> {job.label}
                             </span>
-                            <strong className='font-semibold'>{entry.turn > 0 ? `+${entry.turn}` : entry.turn}</strong>
                         </li>
                     ))}
                 </ul>
             </Group>
-            {canEdit && (
-                <Group label='Adjust turns'>
-                    <div className='grid gap-2 sm:grid-cols-2'>
-                        <Select aria-label='Amount' value={amount} onChange={(e) => setAmount(e.target.value)} options={AMOUNTS} />
-                        <Input aria-label='Reason' placeholder='Reason, like came in late' maxLength={80} value={reason} onChange={(e) => setReason(e.target.value)} />
-                    </div>
-                    <Button className='mt-2 w-full' onClick={handleAdjust}>
-                        Save adjustment
-                    </Button>
-                </Group>
+            {canEdit && !board.isPast && (
+                <div className='grid gap-2'>
+                    {!tech.isOff && <Button onClick={() => open('customer', null, { personId: id, isBlock: true })}>Block off time, like lunch</Button>}
+                    <Button onClick={handleOff}>{tech.isOff ? `Working ${when}` : `Off ${when}`}</Button>
+                </div>
             )}
-            {isOwner && <Button onClick={() => open('person', id)}>Name, services and link</Button>}
+            {isOwner && <Button onClick={() => open('person', id)}>Name and private link</Button>}
         </Sheet>
     );
 };

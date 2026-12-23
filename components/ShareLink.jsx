@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import Button from './ui/Button';
 
-/** A new private link, with buttons to send it. Shown once: only a hash is kept. */
-const ShareLink = ({ token, name }) => {
+/** A private link, with buttons to send it. `message` goes along when it's shared. */
+const ShareLink = ({ url, message }) => {
     const [note, setNote] = useState('');
-    const url = `${window.location.origin}/#k=${token}`;
 
     const handleCopy = async () => {
         try {
@@ -16,7 +15,7 @@ const ShareLink = ({ token, name }) => {
     };
     const handleShare = async () => {
         try {
-            await navigator.share({ text: `${name}, this is your private link to the salon calendar. Don't share it.`, url });
+            await navigator.share({ text: message, url });
         } catch {
             /* closed the share menu */
         }
@@ -25,14 +24,16 @@ const ShareLink = ({ token, name }) => {
 
     return (
         <div className='grid gap-2'>
-            <p className='break-all rounded-lg bg-shade p-2'>{url}</p>
+            <p className='break-all rounded-lg bg-black p-2'>{url}</p>
             <div className='flex flex-wrap gap-2'>
                 {canShare && (
                     <Button tone='go' onClick={handleShare}>
                         Send link
                     </Button>
                 )}
-                <Button onClick={handleCopy}>Copy link</Button>
+                <Button tone={canShare ? 'plain' : 'go'} onClick={handleCopy}>
+                    Copy link
+                </Button>
             </div>
             <p role='status'>{note}</p>
         </div>

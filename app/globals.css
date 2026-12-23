@@ -3,23 +3,8 @@
 @tailwind utilities;
 
 :root {
-    color-scheme: light dark;
-    --paper: #ffffff;
-    --ink: #1d0a12;
-    --soft: #6b515c;
-    --line: #e7dade;
-    --shade: #e4dfe1;
-    --berry: #5b0f2e;
-}
-@media (prefers-color-scheme: dark) {
-    :root {
-        --paper: #190c12;
-        --ink: #f8ebf0;
-        --soft: #bda6af;
-        --line: #3d2731;
-        --shade: #35262d;
-        --berry: #470b23;
-    }
+    color-scheme: dark;
+    --gold: linear-gradient(105deg, #a8741a 0%, #f4dd94 48%, #c2922f 100%);
 }
 @layer base {
     html,
@@ -27,16 +12,35 @@
         height: 100%;
     }
     body {
-        @apply bg-paper font-sans text-body text-ink antialiased;
+        @apply bg-black font-sans text-body text-ink antialiased;
     }
     :focus-visible {
-        outline: 3px solid #ff5c86;
+        outline: 3px solid #f4dd94;
         outline-offset: 2px;
+    }
+}
+/* The gold gradient marks what to do next and what is happening now. Nothing else uses it. */
+@layer components {
+    .gold {
+        background-image: var(--gold);
+    }
+    .gold-text {
+        background-image: var(--gold);
+        background-clip: text;
+        color: transparent;
+    }
+    /* A gradient border that still follows rounded corners. */
+    .gold-edge {
+        border-color: transparent;
+        background:
+            linear-gradient(#292929, #292929) padding-box,
+            var(--gold) border-box;
     }
 }
 @media (prefers-reduced-motion: reduce) {
     * {
         animation: none !important;
         transition: none !important;
+        scroll-behavior: auto !important;
     }
 }

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { callApi } from '@/lib/api';
+import { newArrivals } from '@/lib/board';
 import { applyEdits } from '@/lib/edits';
 
-const POLL_MS = 15000;
+const POLL_MS = 10000;
 const TOAST_MS = 7000;
 
 /**
@@ -29,7 +30,11 @@ export const useSalon = (initial) => {
                 const since = isForced ? '' : `?since=${encodeURIComponent(latest.current.changedAt)}`;
                 const answer = await callApi(`/api/state${since}`, undefined, 'GET');
                 setIsOffline(false);
-                if (!answer.same && !isSending.current && !queue.current.length) show(answer);
+                if (answer.same || isSending.current || queue.current.length) return;
+                const names = newArrivals(latest.current, answer).map((j) => j.name);
+                show(answer);
+                // Never over an Undo someone may still want.
+                if (names.length && answer.me.role !== 'viewer') setToast((old) => old ?? { text: `${names.join(', ')} checked in` });
             } catch (error) {
                 if (error.status === 401) window.location.reload();
                 else setIsOffline(true);

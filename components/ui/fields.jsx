@@ -1,4 +1,4 @@
-const BOX = 'min-h-11 w-full min-w-0 rounded-lg border border-soft bg-paper p-2 text-ink';
+const BOX = 'min-h-11 w-full min-w-0 rounded-lg border border-line bg-black p-2 text-ink';
 
 export const Field = ({ label, children }) => (
     <label className='block min-w-0'>
@@ -8,8 +8,6 @@ export const Field = ({ label, children }) => (
 );
 
 export const Input = ({ className = '', ...props }) => <input className={`${BOX} ${className}`} autoComplete='off' {...props} />;
-
-export const Textarea = ({ className = '', ...props }) => <textarea className={`${BOX} ${className}`} {...props} />;
 
 export const Select = ({ options, className = '', ...props }) => (
     <select className={`${BOX} ${className}`} {...props}>
@@ -23,7 +21,7 @@ export const Select = ({ options, className = '', ...props }) => (
 
 export const Tick = ({ label, ...props }) => (
     <label className='flex min-h-11 items-center gap-2'>
-        <input type='checkbox' className='h-6 w-6 flex-none accent-rose' {...props} />
+        <input type='checkbox' className='h-6 w-6 flex-none accent-gold' {...props} />
         <span>{label}</span>
     </label>
 );

@@ -34,7 +34,7 @@ const PhoneSheet = () => {
         <Sheet title='My iPhone calendar' onClose={close} message={message}>
             <Group label='1. See my bookings on my iPhone'>
                 <p>Tap the button, then tap Subscribe. New, moved and cancelled bookings update by themselves.</p>
-                <a href={`webcal://${feed}`} className='mt-2 flex min-h-11 items-center justify-center rounded-lg bg-rose px-4 font-semibold text-white'>
+                <a href={`webcal://${feed}`} className='mt-2 flex min-h-11 items-center justify-center gold rounded-lg px-4 font-semibold text-black'>
                     Add to iPhone calendar
                 </a>
                 <p className='mt-2 text-small text-soft'>

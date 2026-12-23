@@ -40,7 +40,7 @@ export async function GET(request, { params }) {
                           .select('id, day, kind, name, label, start_min, mins')
                           .eq('person_id', person.id)
                           .in('kind', ['appt', 'block'])
-                          .in('status', ['booked', 'working', 'done'])
+                          .eq('status', 'booked')
                           .gte('day', addDays(today, -PAST_DAYS))
                           .lte('day', addDays(today, AHEAD_DAYS)),
                   ['id']

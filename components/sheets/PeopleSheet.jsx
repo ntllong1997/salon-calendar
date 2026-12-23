@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ROLES } from '@/lib/roles';
-import { SHADES } from '@/lib/shades';
 import { useSalonContext } from '../SalonContext';
 import Button from '../ui/Button';
 import Sheet from '../ui/Sheet';
@@ -17,7 +16,7 @@ const PeopleSheet = () => {
     const handleAdd = () => {
         const name = form.name.trim();
         if (!name) return setMessage('Type a name.');
-        const patch = { ...form, name, color: everyone.length % SHADES.length, sort: everyone.length, cant: [], active: true };
+        const patch = { ...form, name, sort: everyone.length, active: true };
         act(`${name} added`, [{ table: 'people', id: crypto.randomUUID(), patch }]);
         setForm({ ...form, name: '' });
         return setMessage(`${name} added. Tap Make link to get their private link.`);

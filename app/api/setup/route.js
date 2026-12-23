@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createAdminClient } from '@/lib/server/admin';
+import { SERVICE_DEFAULTS } from '@/lib/server/changes';
 import { hashToken, isSameSecret, newToken, problem, setSessionCookie } from '@/lib/server/session';
 import { STARTER_SERVICES } from '@/lib/starterServices';
 
@@ -36,7 +37,7 @@ export async function POST(request) {
             calendar_token: newToken(),
         });
         if (owner.error) throw owner.error;
-        const services = await db.from('salon_services').insert(STARTER_SERVICES.map((s, sort) => ({ ...s, sort, salon_id: salon.data.id })));
+        const services = await db.from('salon_services').insert(STARTER_SERVICES.map((name, sort) => ({ ...SERVICE_DEFAULTS, name, sort, salon_id: salon.data.id })));
         if (services.error) throw services.error;
         await setSessionCookie(token);
         return NextResponse.json({ token });

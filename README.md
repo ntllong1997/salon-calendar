@@ -1,7 +1,12 @@
-# Salon calendar
+# Salon board
 
-Front desk calendar for a nail salon: one column per tech, walk-in waits, turns, and
-iPhone calendar sync. Next.js on Vercel, data in Supabase.
+Check-in and a day board for a nail salon. Next.js on Vercel, data in Supabase.
+
+1. A customer types their name on the tablet, picks services, and waits.
+2. They show up on the board's waiting list within about 10 seconds.
+3. The owner taps them, then taps a time in a tech's column (or drags them there). Every visit is
+   planned as 1 hour.
+4. Tap anyone on the board to edit, move, finish or remove them. Every change has an Undo.
 
 ## Put it online
 
@@ -11,7 +16,8 @@ iPhone calendar sync. Next.js on Vercel, data in Supabase.
      (its Vercel project has them as `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`).
    - `SETUP_CODE`: 12 or more characters you make up.
 3. Deploy, open `https://<your-site>/setup`, and create the salon. Save the private link it shows.
-4. In the calendar, go to **Menu > People and links**. Add each person and send them their link.
+4. On the board, go to **Menu > People and links**. Add each tech. Send a link to anyone who needs to see the board.
+5. Go to **Menu > Check-in tablet** and open that link on the tablet customers use.
 
 If Vercel's Deployment Protection is on for production, turn it off, or iPhones can't read the feeds.
 
@@ -19,16 +25,20 @@ If Vercel's Deployment Protection is on for production, turn it off, or iPhones 
 
 | Role | Can |
 |---|---|
-| Owner | Everything, plus people, links, hours, services and turn rules |
-| Can edit | Bookings, clock-in, breaks, turn adjustments |
-| View only | See the calendar and turns. Client phone numbers and notes are never sent to them |
+| Owner | Everything, plus people, links, hours and services |
+| Can edit | Everything on the board, and set up the check-in tablet |
+| View only | See the board. Client phone numbers and notes are never sent to them |
+| Check-in tablet | Add someone to today's waiting list. Nothing else |
 
 "Does nails" gives someone a column. It's separate from the role, so a tech can also edit and a
 front desk person can have no column. Every save is checked on the server
 (`lib/server/changes.js`), not just hidden on the page.
 
-**Links:** `/#k=<token>`. The page trades the token for an httpOnly cookie and removes it from the
+**Private links:** `/#k=<token>`. The page trades the token for an httpOnly cookie and removes it from the
 address bar. The database keeps only its SHA-256 hash, so a lost link can't be looked up, only replaced.
+
+**Check-in link:** `/checkin#c=<key>` (`lib/server/checkin.js`). The key is signed with the hash of the
+private link of whoever shared it, so replacing that person's link, or removing them, also stops the tablet.
 
 ## iPhone sync
 
@@ -42,12 +52,15 @@ address bar. The database keeps only its SHA-256 hash, so a lost link can't be l
 
 ## The rules
 
-`lib/schedule.js`, with tests in `lib/schedule.test.js`:
+`lib/board.js`, with tests in `lib/board.test.js`:
 
-- The earliest opening wins. If several techs can start then, the fewest turns wins, then who clocked in first.
-- A tech is skipped if they're busy, on break, don't do the service, or have a booking too soon.
-- Late work pushes that tech's later bookings, and the wait updates.
-- "Any tech" bookings hold a spot without using a turn yet.
+- A block is "now", "next" or "done" by the clock. Nobody has to press start.
+- Picking a customer shows each tech's first opening. "Now" starts on the 5 minutes just gone.
+- A tap lands on the quarter hour, and never on top of someone. In a gap shorter than an hour, the visit is
+  shortened to fit.
+- Double bookings are allowed from the edit form, with a warning, and show side by side.
+- Techs work every day unless marked off: tap their name.
+- The wait shown is for a new walk-in, after everyone already waiting has had the first opening.
 
 ## Database
 
@@ -55,6 +68,9 @@ address bar. The database keeps only its SHA-256 hash, so a lost link can't be l
 All tables start with `salon_`, reference no Moon Tea table, and have RLS on with no policies, so
 only this site's server can read them. To move to its own project later: run the migration there,
 copy the seven tables, and change the two Supabase variables.
+
+Some columns are left from the first version and not used: the turn columns, `salon_turn_adjustments`,
+service minutes, tech colors, and the `working` and `done` statuses.
 
 ## Develop
 

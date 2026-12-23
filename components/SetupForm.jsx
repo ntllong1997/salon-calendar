@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { callApi } from '@/lib/api';
+import { linkFor } from '@/lib/links';
 import ShareLink from './ShareLink';
 import Button from './ui/Button';
 import { Field, Input } from './ui/fields';
@@ -28,9 +29,9 @@ const SetupForm = () => {
             <main className='mx-auto grid max-w-md gap-4 p-8'>
                 <h1 className='text-title font-semibold'>{form.salonName} is ready</h1>
                 <p>This is your own private link. Save it now, because it won&apos;t be shown again. It can change everything, so don&apos;t share it.</p>
-                <ShareLink token={token} name={form.ownerName} />
+                <ShareLink url={linkFor('board', token)} message='My private link to the salon board' />
                 <a href='/' className='font-semibold underline'>
-                    Open the calendar
+                    Open the board
                 </a>
             </main>
         );

@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
-import { tokenFrom } from '@/components/JoinGate';
 import { callApi } from '@/lib/api';
+import { keyFrom, LINKS } from '@/lib/links';
 
-/** Already signed in, but opened a different private link: switch to it. */
-export const useJoinLink = () => {
+/** This device already has a key, but opened a different private link: switch to it. */
+export const useJoinLink = (kind) => {
     useEffect(() => {
-        const token = tokenFrom(window.location.hash);
+        const token = keyFrom(kind, window.location.hash);
         if (!token) return;
-        callApi('/api/session', { token })
-            .catch(() => null) // an old link: stay signed in as before
-            .finally(() => window.location.replace('/'));
-    }, []);
+        callApi(LINKS[kind].api, { token })
+            .catch(() => null) // an old link: stay as before
+            .finally(() => window.location.replace(LINKS[kind].home));
+    }, [kind]);
 };

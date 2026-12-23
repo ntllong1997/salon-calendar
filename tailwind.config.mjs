@@ -1,7 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-    // lib/shades.js holds the techs' polish colours, so Tailwind has to read it too.
-    content: ['./app/**/*.{js,jsx}', './components/**/*.{js,jsx}', './lib/**/*.js'],
+    content: ['./app/**/*.{js,jsx}', './components/**/*.{js,jsx}'],
     theme: {
         // Four text sizes only, each clearly different from the next.
         fontSize: {
@@ -12,17 +11,14 @@ export default {
         },
         extend: {
             fontFamily: { sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'] },
+            // Black, then grays that are clearly apart from each other.
             colors: {
-                paper: 'var(--paper)',
-                ink: 'var(--ink)',
-                soft: 'var(--soft)',
-                line: 'var(--line)',
-                shade: 'var(--shade)',
-                berry: 'var(--berry)',
-                blush: '#ffd0dc',
-                deep: '#3a0719',
-                rose: '#c8174b',
-                hot: '#ff2f63',
+                panel: '#141414',
+                raised: '#292929',
+                line: '#474747',
+                soft: '#a8a8a8',
+                ink: '#f5f5f5',
+                gold: '#e8c56a',
             },
         },
     },
